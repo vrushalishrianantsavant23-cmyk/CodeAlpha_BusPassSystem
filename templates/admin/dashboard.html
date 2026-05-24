@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Bus Pass Booking System{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-cog"></i> Admin Dashboard
+            </h2>
+            <p class="text-muted">Manage your bus booking system</p>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-center bg-primary text-white">
+                <div class="card-body">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <h3>{{ total_users }}</h3>
+                    <p class="mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <i class="fas fa-route fa-3x mb-3"></i>
+                    <h3>{{ total_routes }}</h3>
+                    <p class="mb-0">Active Routes</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <i class="fas fa-ticket-alt fa-3x mb-3"></i>
+                    <h3>{{ total_bookings }}</h3>
+                    <p class="mb-0">Total Bookings</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-white">
+                <div class="card-body">
+                    <i class="fas fa-dollar-sign fa-3x mb-3"></i>
+                    <h3>${{ "%.2f"|format(total_revenue) }}</h3>
+                    <p class="mb-0">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="{{ url_for('add_route') }}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-plus"></i> Add New Route
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin_routes') }}" class="btn btn-success btn-lg">
+                                    <i class="fas fa-route"></i> Manage Routes
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin_bookings') }}" class="btn btn-info btn-lg">
+                                    <i class="fas fa-list"></i> View All Bookings
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> System Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">System Status</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check-circle text-success"></i> Database: Online</li>
+                                <li><i class="fas fa-check-circle text-success"></i> Booking System: Active</li>
+                                <li><i class="fas fa-check-circle text-success"></i> QR Generation: Working</li>
+                                <li><i class="fas fa-check-circle text-success"></i> Payment Processing: Ready</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Recent Activity</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-info-circle text-info"></i> System started successfully</li>
+                                <li><i class="fas fa-database text-success"></i> Database initialized</li>
+                                <li><i class="fas fa-route text-primary"></i> Sample routes loaded</li>
+                                <li><i class="fas fa-user-shield text-warning"></i> Admin account ready</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Tools -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-tools"></i> Admin Tools</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users-cog fa-2x text-primary mb-2"></i>
+                                    <h6>User Management</h6>
+                                    <p class="small text-muted">Manage user accounts and permissions</p>
+                                    <button class="btn btn-outline-primary btn-sm" disabled>
+                                        Coming Soon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-bar fa-2x text-success mb-2"></i>
+                                    <h6>Analytics</h6>
+                                    <p class="small text-muted">View detailed reports and analytics</p>
+                                    <button class="btn btn-outline-success btn-sm" disabled>
+                                        Coming Soon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-cog fa-2x text-info mb-2"></i>
+                                    <h6>System Settings</h6>
+                                    <p class="small text-muted">Configure system preferences</p>
+                                    <button class="btn btn-outline-info btn-sm" disabled>
+                                        Coming Soon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-download fa-2x text-warning mb-2"></i>
+                                    <h6>Export Data</h6>
+                                    <p class="small text-muted">Export bookings and reports</p>
+                                    <button class="btn btn-outline-warning btn-sm" disabled>
+                                        Coming Soon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

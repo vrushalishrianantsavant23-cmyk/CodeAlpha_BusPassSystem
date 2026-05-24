@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Book Ticket - Bus Pass Booking System{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-ticket-alt"></i> Book Your Ticket</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Route Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-primary">Route Details</h5>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6><i class="fas fa-bus"></i> {{ route[1] }}</h6>
+                                            <p class="mb-1">
+                                                <i class="fas fa-map-marker-alt text-success"></i> 
+                                                <strong>From:</strong> {{ route[2] }}
+                                            </p>
+                                            <p class="mb-1">
+                                                <i class="fas fa-map-marker-alt text-danger"></i> 
+                                                <strong>To:</strong> {{ route[3] }}
+                                            </p>
+                                            <p class="mb-0">
+                                                <i class="fas fa-id-card"></i> 
+                                                <strong>Bus:</strong> {{ route[8] }}
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1">
+                                                <i class="fas fa-clock"></i> 
+                                                <strong>Departure:</strong> {{ route[4] }}
+                                            </p>
+                                            <p class="mb-1">
+                                                <i class="fas fa-clock"></i> 
+                                                <strong>Arrival:</strong> {{ route[5] }}
+                                            </p>
+                                            <p class="mb-1">
+                                                <i class="fas fa-chair"></i> 
+                                                <strong>Available Seats:</strong> {{ route[7] }}
+                                            </p>
+                                            <p class="mb-0">
+                                                <i class="fas fa-dollar-sign"></i> 
+                                                <strong>Price:</strong> 
+                                                <span class="text-success fw-bold">${{ "%.2f"|format(dynamic_price) }}</span>
+                                                {% if dynamic_price > route[5] %}
+                                                    <small class="text-warning">(Dynamic Pricing)</small>
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Booking Form -->
+                    <form method="POST" action="{{ url_for('confirm_booking') }}">
+                        <input type="hidden" name="route_id" value="{{ route[0] }}">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="passenger_name" class="form-label">
+                                        <i class="fas fa-user"></i> Passenger Name *
+                                    </label>
+                                    <input type="text" class="form-control" id="passenger_name" 
+                                           name="passenger_name" required>
+                                    <div class="form-text">Enter the full name as per ID</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="passenger_phone" class="form-label">
+                                        <i class="fas fa-phone"></i> Phone Number *
+                                    </label>
+                                    <input type="tel" class="form-control" id="passenger_phone" 
+                                           name="passenger_phone" required>
+                                    <div class="form-text">For booking confirmation and updates</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="travel_date" class="form-label">
+                                        <i class="fas fa-calendar"></i> Travel Date *
+                                    </label>
+                                    <input type="date" class="form-control" id="travel_date" 
+                                           name="travel_date" required>
+                                    <div class="form-text">Select your travel date</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-info-circle"></i> Booking Summary
+                                    </label>
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body py-2">
+                                            <div class="d-flex justify-content-between">
+                                                <span>Total Amount:</span>
+                                                <span class="fw-bold">${{ "%.2f"|format(dynamic_price) }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" class="text-decoration-none">Terms and Conditions</a> 
+                                    and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Important Notes -->
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-exclamation-triangle"></i> Important Notes:</h6>
+                            <ul class="mb-0">
+                                <li>Tickets are non-refundable and non-transferable</li>
+                                <li>Please arrive at the boarding point 15 minutes before departure</li>
+                                <li>Carry a valid ID proof during travel</li>
+                                <li>QR code ticket will be generated after booking confirmation</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('routes') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Back to Routes
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-credit-card"></i> Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Set minimum date to today
+document.getElementById('travel_date').min = new Date().toISOString().split('T')[0];
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const passengerName = document.getElementById('passenger_name').value.trim();
+    const passengerPhone = document.getElementById('passenger_phone').value.trim();
+    const travelDate = document.getElementById('travel_date').value;
+    const terms = document.getElementById('terms').checked;
+    
+    if (!passengerName || !passengerPhone || !travelDate || !terms) {
+        e.preventDefault();
+        alert('Please fill all required fields and accept terms and conditions.');
+        return false;
+    }
+    
+    // Phone number validation
+    const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+    if (!phoneRegex.test(passengerPhone.replace(/\s/g, ''))) {
+        e.preventDefault();
+        alert('Please enter a valid phone number.');
+        return false;
+    }
+    
+    // Confirm booking
+    if (!confirm('Are you sure you want to confirm this booking?')) {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

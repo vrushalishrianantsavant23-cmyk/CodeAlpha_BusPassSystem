@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Available Routes - Bus Pass Booking System{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-route"></i> Available Routes
+            </h2>
+            <p class="text-muted mb-4">Choose from our available routes. Prices are dynamically adjusted based on demand.</p>
+        </div>
+    </div>
+    
+    {% if routes %}
+        <div class="row g-4">
+            {% for route in routes %}
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-bus"></i> {{ route[1] }}
+                            </h5>
+                            <span class="badge bg-light text-dark">{{ route[8] }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marker-alt text-success"></i>
+                                    <div class="fw-bold">{{ route[2] }}</div>
+                                    <small class="text-muted">Departure</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                    <div class="fw-bold">{{ route[3] }}</div>
+                                    <small class="text-muted">Arrival</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <i class="fas fa-clock text-primary"></i>
+                                    <div class="fw-bold">{{ route[4] }}</div>
+                                    <small class="text-muted">Departure Time</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <i class="fas fa-clock text-primary"></i>
+                                    <div class="fw-bold">{{ route[5] }}</div>
+                                    <small class="text-muted">Arrival Time</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <i class="fas fa-chair text-info"></i>
+                                    <div class="fw-bold">{{ route[7] }}/{{ route[6] }}</div>
+                                    <small class="text-muted">Available Seats</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <i class="fas fa-dollar-sign text-success"></i>
+                                    <div class="fw-bold">${{ "%.2f"|format(route[9]) }}</div>
+                                    <small class="text-muted">
+                                        {% if route[9] > route[5] %}
+                                            <span class="text-warning">Dynamic Price</span>
+                                        {% else %}
+                                            Base Price
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress mb-3" style="height: 8px;">
+                            {% set occupancy = ((route[6] - route[7]) / route[6] * 100) %}
+                            <div class="progress-bar 
+                                {% if occupancy >= 80 %}bg-danger
+                                {% elif occupancy >= 60 %}bg-warning
+                                {% elif occupancy >= 40 %}bg-info
+                                {% else %}bg-success{% endif %}" 
+                                role="progressbar" 
+                                style="width: {{ occupancy }}%">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ "%.0f"|format(occupancy) }}% occupied
+                            {% if occupancy >= 80 %}
+                                - High demand pricing
+                            {% elif occupancy >= 60 %}
+                                - Moderate demand pricing
+                            {% elif occupancy >= 40 %}
+                                - Low demand pricing
+                            {% else %}
+                                - Base pricing
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="card-footer">
+                        {% if route[7] > 0 %}
+                            <a href="{{ url_for('book_route', route_id=route[0]) }}" 
+                               class="btn btn-primary w-100">
+                                <i class="fas fa-ticket-alt"></i> Book Now
+                            </a>
+                        {% else %}
+                            <button class="btn btn-secondary w-100" disabled>
+                                <i class="fas fa-times"></i> Sold Out
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-bus fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No routes available</h4>
+            <p class="text-muted">Please check back later for available routes.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+// Auto-refresh page every 30 seconds to update seat availability
+setTimeout(function() {
+    location.reload();
+}, 30000);
+</script>
+{% endblock %}
+{% endblock %}

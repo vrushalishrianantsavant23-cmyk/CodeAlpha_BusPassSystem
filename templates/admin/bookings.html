@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}All Bookings - Admin{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-list"></i> All Bookings
+            </h2>
+            <p class="text-muted">View and manage all customer bookings</p>
+        </div>
+    </div>
+    
+    {% if bookings %}
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ticket-alt"></i> Booking Records ({{ bookings|length }})
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <select id="statusFilter" class="form-select form-select-sm" onchange="filterBookings()" style="width: 150px;">
+                            <option value="">All Status</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <input type="text" id="searchBookings" class="form-control form-control-sm" 
+                               placeholder="Search bookings..." onkeyup="filterBookings()" style="width: 200px;">
+                        <button class="btn btn-outline-success btn-sm" onclick="exportBookings()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Customer</th>
+                                <th>Route</th>
+                                <th>Journey</th>
+                                <th>Passenger</th>
+                                <th>Travel Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Booked On</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>
+                                    <code class="text-primary">{{ booking[0] }}</code>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ booking[1] }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ booking[2] }}</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-success me-1">{{ booking[3] }}</span>
+                                        <i class="fas fa-arrow-right text-muted mx-1"></i>
+                                        <span class="badge bg-danger ms-1">{{ booking[4] }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>{{ booking[5] }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ booking[6] }}</div>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-success">${{ "%.2f"|format(booking[7]) }}</span>
+                                </td>
+                                <td>
+                                    {% if booking[8] == 'confirmed' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Confirmed
+                                        </span>
+                                    {% elif booking[8] == 'cancelled' %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times"></i> Cancelled
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock"></i> {{ booking[8].title() }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="small text-muted">{{ booking[9][:16] }}</div>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-primary" 
+                                                onclick="viewBooking('{{ booking[0] }}')" 
+                                                title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if booking[8] == 'confirmed' %}
+                                            <button class="btn btn-outline-warning" 
+                                                    onclick="cancelBooking('{{ booking[0] }}')" 
+                                                    title="Cancel Booking">
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                        {% endif %}
+                                        <button class="btn btn-outline-info" 
+                                                onclick="contactCustomer('{{ booking[1] }}')" 
+                                                title="Contact Customer">
+                                            <i class="fas fa-envelope"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Booking Statistics -->
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card text-center bg-primary text-white">
+                    <div class="card-body">
+                        <i class="fas fa-ticket-alt fa-2x mb-2"></i>
+                        <h5>{{ bookings|length }}</h5>
+                        <p class="mb-0">Total Bookings</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center bg-success text-white">
+                    <div class="card-body">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                        <h5>{{ bookings|selectattr('8', 'equalto', 'confirmed')|list|length }}</h5>
+                        <p class="mb-0">Confirmed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center bg-danger text-white">
+                    <div class="card-body">
+                        <i class="fas fa-times-circle fa-2x mb-2"></i>
+                        <h5>{{ bookings|selectattr('8', 'equalto', 'cancelled')|list|length }}</h5>
+                        <p class="mb-0">Cancelled</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center bg-info text-white">
+                    <div class="card-body">
+                        <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                        <h5>${{ "%.2f"|format(bookings|selectattr('8', 'equalto', 'confirmed')|sum(attribute=7)) }}</h5>
+                        <p class="mb-0">Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-ticket-alt fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted">No bookings found</h4>
+            <p class="text-muted">Bookings will appear here once customers start making reservations.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Booking Details Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Booking Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="bookingModalBody">
+                <!-- Booking details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="printBooking()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+function filterBookings() {
+    const searchTerm = document.getElementById('searchBookings').value.toLowerCase();
+    const statusValue = document.getElementById('statusFilter').value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+        const ticketId = row.cells[0].textContent.toLowerCase();
+        const customer = row.cells[1].textContent.toLowerCase();
+        const route = row.cells[2].textContent.toLowerCase();
+        const passenger = row.cells[4].textContent.toLowerCase();
+        const status = row.cells[7].textContent.toLowerCase();
+        
+        const matchesSearch = ticketId.includes(searchTerm) || 
+                            customer.includes(searchTerm) || 
+                            route.includes(searchTerm) || 
+                            passenger.includes(searchTerm);
+        const matchesStatus = statusValue === '' || status.includes(statusValue);
+        
+        row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+    });
+}
+
+function viewBooking(ticketId) {
+    // Find booking data from the table
+    const rows = document.querySelectorAll('tbody tr');
+    let bookingData = null;
+    
+    rows.forEach(row => {
+        if (row.cells[0].textContent.trim() === ticketId) {
+            bookingData = {
+                ticketId: row.cells[0].textContent.trim(),
+                customer: row.cells[1].textContent.trim(),
+                route: row.cells[2].textContent.trim(),
+                origin: row.cells[3].querySelector('.badge.bg-success').textContent,
+                destination: row.cells[3].querySelector('.badge.bg-danger').textContent,
+                passenger: row.cells[4].textContent.trim(),
+                travelDate: row.cells[5].textContent.trim(),
+                amount: row.cells[6].textContent.trim(),
+                status: row.cells[7].textContent.trim(),
+                bookedOn: row.cells[8].textContent.trim()
+            };
+        }
+    });
+    
+    if (bookingData) {
+        document.getElementById('bookingModalBody').innerHTML = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-primary">Booking Information</h6>
+                    <table class="table table-sm">
+                        <tr><td><strong>Ticket ID:</strong></td><td><code>${bookingData.ticketId}</code></td></tr>
+                        <tr><td><strong>Customer:</strong></td><td>${bookingData.customer}</td></tr>
+                        <tr><td><strong>Passenger:</strong></td><td>${bookingData.passenger}</td></tr>
+                        <tr><td><strong>Status:</strong></td><td>${bookingData.status}</td></tr>
+                        <tr><td><strong>Booked On:</strong></td><td>${bookingData.bookedOn}</td></tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-primary">Journey Details</h6>
+                    <table class="table table-sm">
+                        <tr><td><strong>Route:</strong></td><td>${bookingData.route}</td></tr>
+                        <tr><td><strong>From:</strong></td><td>${bookingData.origin}</td></tr>
+                        <tr><td><strong>To:</strong></td><td>${bookingData.destination}</td></tr>
+                        <tr><td><strong>Travel Date:</strong></td><td>${bookingData.travelDate}</td></tr>
+                        <tr><td><strong>Amount:</strong></td><td>${bookingData.amount}</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Admin Actions:</strong> You can cancel confirmed bookings, contact customers, or export booking data for reports.
+            </div>
+        `;
+        
+        new bootstrap.Modal(document.getElementById('bookingModal')).show();
+    }
+}
+
+function cancelBooking(ticketId) {
+    if (confirm(`Are you sure you want to cancel booking ${ticketId}? This action cannot be undone.`)) {
+        alert('Cancel booking functionality will be implemented in the next version.');
+    }
+}
+
+function contactCustomer(customer) {
+    alert(`Contact functionality for ${customer} will be implemented in the next version.`);
+}
+
+function exportBookings() {
+    // Simple CSV export
+    const rows = document.querySelectorAll('tbody tr');
+    let csvContent = "Ticket ID,Customer,Route,Origin,Destination,Passenger,Travel Date,Amount,Status,Booked On\n";
+    
+    rows.forEach(row => {
+        if (row.style.display !== 'none') {
+            const cells = row.cells;
+            const origin = cells[3].querySelector('.badge.bg-success').textContent;
+            const destination = cells[3].querySelector('.badge.bg-danger').textContent;
+            
+            csvContent += `"${cells[0].textContent.trim()}","${cells[1].textContent.trim()}","${cells[2].textContent.trim()}","${origin}","${destination}","${cells[4].textContent.trim()}","${cells[5].textContent.trim()}","${cells[6].textContent.trim()}","${cells[7].textContent.trim()}","${cells[8].textContent.trim()}"\n`;
+        }
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bookings_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function printBooking() {
+    window.print();
+}
+
+// Auto-refresh every 60 seconds
+setInterval(function() {
+    location.reload();
+}, 60000);
+</script>
+{% endblock %}
+{% endblock %}

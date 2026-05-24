@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Add Route - Admin{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-plus"></i> Add New Route</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="route_name" class="form-label">
+                                        <i class="fas fa-route"></i> Route Name *
+                                    </label>
+                                    <input type="text" class="form-control" id="route_name" 
+                                           name="route_name" required placeholder="e.g., Express Route 1">
+                                    <div class="form-text">Enter a descriptive name for the route</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="bus_number" class="form-label">
+                                        <i class="fas fa-bus"></i> Bus Number *
+                                    </label>
+                                    <input type="text" class="form-control" id="bus_number" 
+                                           name="bus_number" required placeholder="e.g., BUS001">
+                                    <div class="form-text">Unique identifier for the bus</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="origin" class="form-label">
+                                        <i class="fas fa-map-marker-alt text-success"></i> Origin City *
+                                    </label>
+                                    <input type="text" class="form-control" id="origin" 
+                                           name="origin" required placeholder="e.g., New York">
+                                    <div class="form-text">Starting point of the journey</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="destination" class="form-label">
+                                        <i class="fas fa-map-marker-alt text-danger"></i> Destination City *
+                                    </label>
+                                    <input type="text" class="form-control" id="destination" 
+                                           name="destination" required placeholder="e.g., Boston">
+                                    <div class="form-text">End point of the journey</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="departure_time" class="form-label">
+                                        <i class="fas fa-clock"></i> Departure Time *
+                                    </label>
+                                    <input type="time" class="form-control" id="departure_time" 
+                                           name="departure_time" required>
+                                    <div class="form-text">24-hour format (HH:MM)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="arrival_time" class="form-label">
+                                        <i class="fas fa-clock"></i> Arrival Time *
+                                    </label>
+                                    <input type="time" class="form-control" id="arrival_time" 
+                                           name="arrival_time" required>
+                                    <div class="form-text">24-hour format (HH:MM)</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="base_price" class="form-label">
+                                        <i class="fas fa-dollar-sign"></i> Base Price *
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="base_price" 
+                                               name="base_price" required min="1" step="0.01" 
+                                               placeholder="45.00">
+                                    </div>
+                                    <div class="form-text">Base price before dynamic pricing</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="total_seats" class="form-label">
+                                        <i class="fas fa-chair"></i> Total Seats *
+                                    </label>
+                                    <input type="number" class="form-control" id="total_seats" 
+                                           name="total_seats" required min="10" max="100" 
+                                           placeholder="40">
+                                    <div class="form-text">Number of seats in the bus (10-100)</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Route Preview -->
+                        <div class="mb-4">
+                            <h6 class="text-primary">Route Preview</h6>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span class="badge bg-success me-2" id="preview-origin">Origin</span>
+                                                <i class="fas fa-arrow-right text-muted mx-2"></i>
+                                                <span class="badge bg-danger ms-2" id="preview-destination">Destination</span>
+                                            </div>
+                                            <div class="small text-muted">
+                                                <i class="fas fa-bus"></i> <span id="preview-bus">Bus Number</span> |
+                                                <i class="fas fa-route"></i> <span id="preview-route">Route Name</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="small">
+                                                <div><i class="fas fa-clock"></i> <span id="preview-departure">--:--</span> → <span id="preview-arrival">--:--</span></div>
+                                                <div><i class="fas fa-chair"></i> <span id="preview-seats">0</span> seats | <i class="fas fa-dollar-sign"></i> $<span id="preview-price">0.00</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Important Notes -->
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Important Notes:</h6>
+                            <ul class="mb-0">
+                                <li>Route name should be unique and descriptive</li>
+                                <li>Bus number must be unique across all routes</li>
+                                <li>Arrival time can be next day (use +1 notation if needed)</li>
+                                <li>Dynamic pricing will automatically adjust based on demand</li>
+                                <li>All fields marked with * are required</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('admin_routes') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Back to Routes
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-plus"></i> Add Route
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Real-time preview updates
+document.addEventListener('DOMContentLoaded', function() {
+    const fields = {
+        'route_name': 'preview-route',
+        'origin': 'preview-origin',
+        'destination': 'preview-destination',
+        'departure_time': 'preview-departure',
+        'arrival_time': 'preview-arrival',
+        'base_price': 'preview-price',
+        'total_seats': 'preview-seats',
+        'bus_number': 'preview-bus'
+    };
+    
+    Object.keys(fields).forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        const preview = document.getElementById(fields[fieldId]);
+        
+        field.addEventListener('input', function() {
+            let value = this.value || (fieldId === 'route_name' ? 'Route Name' : 
+                                     fieldId === 'origin' ? 'Origin' :
+                                     fieldId === 'destination' ? 'Destination' :
+                                     fieldId === 'bus_number' ? 'Bus Number' :
+                                     fieldId === 'departure_time' ? '--:--' :
+                                     fieldId === 'arrival_time' ? '--:--' :
+                                     fieldId === 'base_price' ? '0.00' :
+                                     fieldId === 'total_seats' ? '0' : '');
+            
+            if (fieldId === 'base_price' && value) {
+                value = parseFloat(value).toFixed(2);
+            }
+            
+            preview.textContent = value;
+        });
+    });
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const routeName = document.getElementById('route_name').value.trim();
+    const origin = document.getElementById('origin').value.trim();
+    const destination = document.getElementById('destination').value.trim();
+    const departureTime = document.getElementById('departure_time').value;
+    const arrivalTime = document.getElementById('arrival_time').value;
+    const basePrice = parseFloat(document.getElementById('base_price').value);
+    const totalSeats = parseInt(document.getElementById('total_seats').value);
+    const busNumber = document.getElementById('bus_number').value.trim();
+    
+    // Basic validation
+    if (!routeName || !origin || !destination || !departureTime || !arrivalTime || !basePrice || !totalSeats || !busNumber) {
+        e.preventDefault();
+        alert('Please fill all required fields.');
+        return false;
+    }
+    
+    // Check if origin and destination are different
+    if (origin.toLowerCase() === destination.toLowerCase()) {
+        e.preventDefault();
+        alert('Origin and destination cannot be the same.');
+        return false;
+    }
+    
+    // Validate price
+    if (basePrice < 1 || basePrice > 1000) {
+        e.preventDefault();
+        alert('Base price must be between $1.00 and $1000.00');
+        return false;
+    }
+    
+    // Validate seats
+    if (totalSeats < 10 || totalSeats > 100) {
+        e.preventDefault();
+        alert('Total seats must be between 10 and 100.');
+        return false;
+    }
+    
+    // Confirm submission
+    if (!confirm('Are you sure you want to add this route?')) {
+        e.preventDefault();
+        return false;
+    }
+});
+
+// Auto-format bus number
+document.getElementById('bus_number').addEventListener('input', function() {
+    this.value = this.value.toUpperCase();
+});
+
+// Auto-format city names
+document.getElementById('origin').addEventListener('input', function() {
+    this.value = this.value.replace(/\b\w/g, l => l.toUpperCase());
+});
+
+document.getElementById('destination').addEventListener('input', function() {
+    this.value = this.value.replace(/\b\w/g, l => l.toUpperCase());
+});
+</script>
+{% endblock %}
+{% endblock %}
